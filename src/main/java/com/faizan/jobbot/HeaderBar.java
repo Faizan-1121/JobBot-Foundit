@@ -7,19 +7,25 @@ import java.awt.event.MouseEvent;
 import java.awt.geom.RoundRectangle2D;
 
 public class HeaderBar extends JPanel {
-    final RoundBtn start = new RoundBtn("▷ Start batch", Theme.GREEN, new Color(90, 230, 150)); // green pill
-    final RoundBtn pause = new RoundBtn("❚❚ Pause batch", new Color(92, 68, 22), new Color(210, 150, 40)); // amber pill
-    final RoundBtn stop = new RoundBtn("■ Stop batch", new Color(92, 26, 30), new Color(210, 70, 70)); // red pill
-    final RoundBtn headless = new RoundBtn("🖥 Headless", Theme.CARD_HEAD, Theme.BORDER); // headless pill
-    final RoundBtn showBrowser = new RoundBtn("◉ Show Browser", Theme.CARD_HEAD, Theme.BORDER); // show pill
+    final RoundBtn start = new RoundBtn("▶ Start batch", new Color(14, 46, 22), new Color(34, 197, 94), new Color(22, 163, 74), new Color(74, 222, 128), true); // green pill
+    final RoundBtn pause = new RoundBtn("❚❚ Pause batch", new Color(48, 34, 10), new Color(184, 122, 18), new Color(234, 138, 0), new Color(255, 190, 60), true); // amber pill
+    final RoundBtn stop = new RoundBtn("■ Stop batch", new Color(46, 14, 18), new Color(148, 36, 44), new Color(214, 34, 34), new Color(255, 100, 100), true); // red pill
+    final RoundBtn headless = new RoundBtn("🖥 Headless", new Color(34, 16, 58), new Color(139, 92, 246), new Color(109, 40, 217), new Color(167, 139, 250), true); // purple pill
+    final RoundBtn showBrowser = new RoundBtn("◉ Show Browser", new Color(10, 42, 46), new Color(20, 184, 166), new Color(13, 148, 136), new Color(45, 212, 191), true); // teal pill
     final JPanel toggleLive = new JPanel(new GridBagLayout()) { // live pill
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();            // graphics
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); // smooth
             int h = getHeight();                                // height
-            g2.setColor(live.isSelected() ? new Color(88, 22, 30) : new Color(28, 36, 54)); // fill
-            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), h, h, h)); // full pill
-            g2.setColor(live.isSelected() ? new Color(230, 60, 70) : Theme.BORDER); // border
+            if (live.isSelected()) {
+                g2.setColor(new Color(186, 26, 58));            // bright crimson fill
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), h, h, h)); // full pill
+                g2.setColor(new Color(255, 110, 130));          // border
+            } else {
+                g2.setColor(new Color(48, 16, 24));             // dark red fill
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), h, h, h)); // full pill
+                g2.setColor(new Color(235, 85, 105));           // bright red border
+            }
             g2.setStroke(new BasicStroke(1.5f));                // stroke
             g2.draw(new RoundRectangle2D.Float(1f, 1f, getWidth() - 2, h - 2, h - 2, h - 2)); // pill border
             g2.dispose();                                       // dispose
@@ -31,17 +37,23 @@ public class HeaderBar extends JPanel {
             Graphics2D g2 = (Graphics2D) g.create();            // graphics
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); // smooth
             int h = getHeight();                                // height
-            g2.setColor(!live.isSelected() ? new Color(16, 48, 66) : new Color(28, 36, 54)); // fill
-            g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), h, h, h)); // full pill
-            g2.setColor(!live.isSelected() ? new Color(40, 160, 200) : Theme.BORDER); // border
+            if (!live.isSelected()) {
+                g2.setColor(new Color(16, 108, 142));           // bright teal fill
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), h, h, h)); // full pill
+                g2.setColor(new Color(90, 210, 245));           // border
+            } else {
+                g2.setColor(new Color(12, 38, 52));             // dark cyan fill
+                g2.fill(new RoundRectangle2D.Float(0, 0, getWidth(), h, h, h)); // full pill
+                g2.setColor(new Color(50, 180, 225));           // border
+            }
             g2.setStroke(new BasicStroke(1.5f));                // stroke
             g2.draw(new RoundRectangle2D.Float(1f, 1f, getWidth() - 2, h - 2, h - 2, h - 2)); // pill border
             g2.dispose();                                       // dispose
             super.paintComponent(g);                            // children
         }
     };
-    final JLabel liveLbl = new JLabel("● LIVE MODE");           // live label
-    final JLabel dryLbl = new JLabel("● DRY RUN");              // dry label
+    final JLabel liveLbl = new JLabel("◉ LIVE MODE");           // live label
+    final JLabel dryLbl = new JLabel("◉ DRY RUN");              // dry label
     final JCheckBox live = new JCheckBox();                     // state
     final JSpinner cap = new JSpinner(new SpinnerNumberModel(App.MAX, 1, 50, 1)); // max applies
     final JCheckBox show = new JCheckBox();                     // compat
@@ -60,7 +72,7 @@ public class HeaderBar extends JPanel {
             super.paintComponent(g);                            // children
         }
     };
-    final JLabel driver = new JLabel("● Selenium Driver: Idle");// driver
+    final JLabel driver = new JLabel("◉ Selenium Driver: Idle");// driver
     final JLabel elapsed = new JLabel("Elapsed: --:--");        // elapsed
     final JLabel remain = new JLabel("Est. Remaining: --:--");  // remaining
     final JLabel notice = new JLabel(" ");                      // notice
@@ -86,7 +98,7 @@ public class HeaderBar extends JPanel {
         leftStack.add(pause); leftStack.add(stop);              // add
         toggleLive.setOpaque(false);                            // transparent
         toggleDry.setOpaque(false);                             // transparent
-        liveLbl.setForeground(new Color(240, 110, 110));        // live text
+        liveLbl.setForeground(new Color(255, 130, 140));        // live text
         liveLbl.setFont(liveLbl.getFont().deriveFont(Font.BOLD, 11f)); // bold
         dryLbl.setForeground(new Color(90, 200, 230));          // dry text
         dryLbl.setFont(dryLbl.getFont().deriveFont(Font.BOLD, 11f)); // bold
@@ -163,45 +175,102 @@ public class HeaderBar extends JPanel {
         add(right, BorderLayout.EAST);                          // right
         live.addActionListener(e -> repaintModes());            // live changes
         repaintModes();                                         // initial
+
+        start.addActionListener(e -> {                          // toggle start on click only
+            start.active = !start.active;                       // flip
+            start.repaint();                                    // repaint
+        });
+        pause.addActionListener(e -> {                          // toggle pause on click only
+            pause.active = !pause.active;                       // flip
+            pause.repaint();                                    // repaint
+        });
+        stop.addActionListener(e -> {                           // toggle stop on click only
+            stop.active = !stop.active;                         // flip
+            stop.repaint();                                     // repaint
+        });
     }
 
     static class RoundBtn extends JButton {                     // full pill button
-        final Color bg, border;                                 // colors
+        final Color darkBg, darkBorder;                         // idle colors
+        final Color brightBg, brightBorder;                     // active/clicked colors
+        final boolean darkNormal;                               // dark fill style
+        boolean pressed;                                        // mouse held down
+        boolean active;                                         // toggled/active state
 
-        RoundBtn(String text, Color bg, Color border) {
+        RoundBtn(String text, Color darkBg, Color darkBorder, Color brightBg, Color brightBorder, boolean darkNormal) {
             super(text);                                        // text
-            this.bg = bg;                                       // bg
-            this.border = border;                               // border
+            this.darkBg = darkBg;                               // idle fill
+            this.darkBorder = darkBorder;                       // idle border
+            this.brightBg = brightBg;                           // active fill
+            this.brightBorder = brightBorder;                   // active border
+            this.darkNormal = darkNormal;                       // style
             setContentAreaFilled(false);                        // custom paint
             setFocusPainted(false);                             // no focus
-            setForeground(Color.WHITE);                         // text
+            setForeground(darkBorder.brighter());               // initial text
             setFont(getFont().deriveFont(Font.BOLD, 11f));      // compact
             setBorder(BorderFactory.createEmptyBorder(6, 14, 6, 14)); // padding
             setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)); // hand
+            addMouseListener(new MouseAdapter() {               // press feedback
+                @Override public void mousePressed(MouseEvent e) {
+                    pressed = true;                             // down
+                    repaint();                                  // repaint
+                }
+                @Override public void mouseReleased(MouseEvent e) {
+                    pressed = false;                            // up
+                    repaint();                                  // repaint
+                }
+            });
+        }
+
+        void setActive(boolean a) {                             // set active/toggled state
+            active = a;                                         // store
+            repaint();                                          // repaint
         }
 
         @Override protected void paintComponent(Graphics g) {
             Graphics2D g2 = (Graphics2D) g.create();            // graphics
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON); // smooth
             int w = getWidth(), h = getHeight();                // size
-            Color fill = isEnabled() ? bg : new Color(30, 40, 60); // disabled
+            boolean solid = pressed || active;                  // bright solid on click/toggle
+            Color fill;
+            Color stroke;
+            Color fg;
+            if (solid) {
+                fill = brightBg;                                // bright solid fill
+                stroke = brightBorder;                          // bright border
+                fg = Color.WHITE;                               // white text
+            } else if (darkNormal) {
+                fill = darkBg;                                  // dark tinted fill
+                stroke = darkBorder;                            // colored border
+                fg = darkBorder.brighter();                     // bright matching text
+            } else {
+                fill = darkBg;                                  // default fill
+                stroke = darkBorder;                            // default border
+                fg = Color.WHITE;                               // white text
+            }
             g2.setColor(fill);                                  // fill
             g2.fill(new RoundRectangle2D.Float(0, 0, w, h, h, h)); // full pill
-            g2.setColor(border);                                // border
+            g2.setColor(stroke);                                // border
             g2.setStroke(new BasicStroke(1.5f));                // stroke
             g2.draw(new RoundRectangle2D.Float(1f, 1f, w - 2, h - 2, h - 2, h - 2)); // pill border
+
+            FontMetrics fm = g2.getFontMetrics(getFont());      // metrics
+            int tx = (w - fm.stringWidth(getText())) / 2;       // centered x
+            int ty = (h - fm.getHeight()) / 2 + fm.getAscent(); // centered y
+            g2.setColor(fg);                                    // text color
+            g2.setFont(getFont());                              // font
+            g2.drawString(getText(), tx, ty);                   // draw text directly
             g2.dispose();                                       // dispose
-            super.paintComponent(g);                            // text
         }
     }
 
     void repaintModes() {                                       // refresh pills/toggles
         toggleLive.repaint();                                   // live
         toggleDry.repaint();                                    // dry
-        liveLbl.setForeground(live.isSelected() ? Color.WHITE : new Color(240, 110, 110)); // live text
+        liveLbl.setForeground(live.isSelected() ? Color.WHITE : new Color(255, 130, 140)); // live text
         dryLbl.setForeground(!live.isSelected() ? Color.WHITE : new Color(90, 200, 230)); // dry text
-        headless.setBackground(headlessOn ? Theme.CARD_HEAD.brighter() : Theme.CARD_HEAD); // headless
-        showBrowser.setBackground(!headlessOn ? Theme.CARD_HEAD.brighter() : Theme.CARD_HEAD); // show
+        headless.setActive(headlessOn);                         // headless highlight
+        showBrowser.setActive(!headlessOn);                     // show highlight
         headless.repaint();                                     // repaint
         showBrowser.repaint();                                  // repaint
     }
@@ -249,9 +318,17 @@ public class HeaderBar extends JPanel {
         start.setEnabled(!r);                                   // lock start
         pause.setEnabled(r);                                    // enable pause
         stop.setEnabled(r);                                     // enable stop
+        if (!r) {
+            live.setSelected(false);
+            pause.setText("❚❚ Pause batch");
+            start.active = false;                               // reset start only on stop/end
+            pause.active = false;                               // reset pause only on stop/end
+            stop.active = false;                                // reset stop only on stop/end
+            repaintModes();
+        }
         cap.setEnabled(!r);                                     // lock cap
         live.setEnabled(!r);                                    // lock live
-        if (!r) { live.setSelected(false); pause.setText("❚❚ Pause batch"); repaintModes(); } // reset
+        repaint();                                              // repaint
     }
 
     void metrics(String el, String rem) {                        // update metrics
@@ -264,7 +341,7 @@ public class HeaderBar extends JPanel {
     }
 
     void driver(String text, Color c) {                         // update driver
-        driver.setText("● Selenium Driver: " + text);           // text
+        driver.setText("◉ Selenium Driver: " + text);           // text
         driver.setForeground(c);                                // color
     }
 }
