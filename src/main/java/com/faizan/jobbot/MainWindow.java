@@ -10,6 +10,7 @@ import java.awt.event.WindowEvent;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -17,15 +18,16 @@ import java.util.List;
 
 public class MainWindow {
     static MainWindow INSTANCE;                                 // active instance
-    final JFrame frame = new JFrame("JobBot Foundit • v1.2.0");  // window
+    final JFrame frame = new JFrame("JobBot Foundit • v1.2.2");  // window
     final JMenuBar menuBar = new JMenuBar();                    // menu bar
     final HeaderBar bar = new HeaderBar();                      // top bar
+    final BatchBanner banner = new BatchBanner();               // batch progress banner
     final JobsCard jobs = new JobsCard();                       // jobs card
     final SummaryCard summary = new SummaryCard();              // summary
     final KeywordCard keys = new KeywordCard();                 // keywords
     final JLabel footerLeft = new JLabel("System Status: Ready  |  Connected: Local Chrome Browser"); // left
     final JLabel footerMid = new JLabel("Batch Limit: " + App.MAX + " applications"); // mid
-    final JLabel footerRight = new JLabel("v1.2.0  •  Session ID: #FJB-4820"); // right
+    final JLabel footerRight = new JLabel("v1.2.1  •  Session ID: #FJB-4820"); // right
     final CardLayout pages = new CardLayout();                  // page switcher
     final JPanel pageHolder = new JPanel(pages);                // pages
     final JPanel summaryPage = new JPanel(new BorderLayout());  // page 2
@@ -61,6 +63,7 @@ public class MainWindow {
         frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE); // close guard
         frame.setSize(1500, 880);                               // size
         frame.setLocationRelativeTo(null);                      // center
+        setAppIcon();                                           // app logo/icon
         buildMenus();                                           // menus
         frame.setJMenuBar(menuBar);                             // attach
         JPanel root = new JPanel(new BorderLayout(0, 8));       // root
@@ -86,6 +89,32 @@ public class MainWindow {
         bar.driver("Idle", Theme.GREEN);                        // driver
         pages.show(pageHolder, "home");                         // home
         bar.page("Home");                                       // label
+        banner.setIdle();                                       // idle banner
+    }
+
+    void setAppIcon() {                                         // set window/taskbar icon
+        try (InputStream in = getClass().getResourceAsStream("/icon.png")) { // classpath resource
+            if (in != null) {
+                BufferedImage img = javax.imageio.ImageIO.read(in); // read png
+                if (img != null) {
+                    java.util.List<Image> icons = new java.util.ArrayList<>(); // multi-size list
+                    icons.add(img.getScaledInstance(16, 16, Image.SCALE_SMOOTH)); // 16px
+                    icons.add(img.getScaledInstance(32, 32, Image.SCALE_SMOOTH)); // 32px
+                    icons.add(img.getScaledInstance(48, 48, Image.SCALE_SMOOTH)); // 48px
+                    icons.add(img.getScaledInstance(64, 64, Image.SCALE_SMOOTH)); // 64px
+                    icons.add(img.getScaledInstance(128, 128, Image.SCALE_SMOOTH)); // 128px
+                    frame.setIconImages(icons);                 // apply sizes
+                    return;                                     // done
+                }
+            }
+        } catch (Exception ignored) { }                         // ignore fallback
+        File f = new File(AppDir.root(), "icon.png");           // fallback on disk
+        if (f.exists()) {
+            try {
+                BufferedImage img = javax.imageio.ImageIO.read(f); // read file
+                if (img != null) frame.setIconImage(img);       // apply
+            } catch (Exception ignored) { }                     // ignore
+        }
     }
 
     JPanel homePage() {                                         // main home page
@@ -102,7 +131,11 @@ public class MainWindow {
         c.gridx = 1; c.weightx = 0;                             // keywords right
         c.insets = new Insets(0, 0, 0, 0);                      // no gap
         strip.add(jobs.keywordsBox(keys), c);                   // keywords box
-        page.add(strip, BorderLayout.NORTH);                    // strip
+        JPanel north = new JPanel(new BorderLayout(0, 6));      // top stack
+        north.setOpaque(false);                                 // transparent
+        north.add(strip, BorderLayout.NORTH);                   // strip
+        north.add(banner, BorderLayout.SOUTH);                  // progress banner
+        page.add(north, BorderLayout.NORTH);                    // north
         page.add(jobs, BorderLayout.CENTER);                    // jobs
         return page;                                            // home
     }
@@ -562,11 +595,11 @@ public class MainWindow {
         help.add(item("🐞", "Report a Bug", "", Theme.RED, () -> info("Report a Bug", "Copy logs and share TODO.md."))); // bug
         help.add(item("📦", "Export Diagnostics", "", Theme.AMBER, this::copyLogs)); // diag
         help.add(item("🔄", "Check for Updates", "", Theme.GREEN, () -> new Thread(() -> {
-            String r = UpdateChecker.check();                   // check
-            SwingUtilities.invokeLater(() -> info("Updates", r)); // show
+            UpdateChecker.Info result = UpdateChecker.check();   // check
+            SwingUtilities.invokeLater(() -> new UpdateDialog(frame, result).setVisible(true)); // dialog
         }).start())); // updates
         help.addSeparator();                                    // divider
-        help.add(item("ℹ", "About JobBot Foundit", "", Theme.BLUE, () -> info("About", "JobBot Foundit v1.2.0"))); // about
+        help.add(item("ℹ", "About JobBot Foundit", "", Theme.BLUE, () -> info("About", "JobBot Foundit v1.2.1"))); // about
         menuBar.add(file); menuBar.add(options); menuBar.add(help); // attach
     }
 
@@ -673,6 +706,7 @@ public class MainWindow {
         bar.notice.setText(" ");                                // clear
         bar.running(true);                                      // buttons
         bar.driver("Active", Theme.GREEN);                      // driver
+        banner.startBatch(Settings.cap);                        // start banner
         footerLeft.setText("System Status: Running  |  Browser: " + Settings.browser); // footer
         Store.reset();                                          // reset
         jobs.reset();                                           // reset
@@ -696,6 +730,7 @@ public class MainWindow {
         Control.pause(p);                                       // apply
         bar.pause.setText(p ? "▶ Resume batch" : "❚❚ Pause batch"); // label
         bar.driver(p ? "Paused" : "Active", p ? Theme.AMBER : Theme.GREEN); // driver
+        banner.setPaused(p);                                    // banner state
         footerLeft.setText("System Status: " + (p ? "Paused" : "Running") + "  |  Browser: " + Settings.browser); // footer
         if (p) jobs.currentText.setText("Current Application: Pausing before next item..."); // hint
     }
@@ -705,6 +740,7 @@ public class MainWindow {
         bar.stop.setEnabled(false);                             // lock
         bar.pause.setEnabled(false);                            // lock
         bar.driver("Stopping", Theme.AMBER);                    // driver
+        banner.setStopped();                                    // stopped state
         jobs.currentText.setText("Current Application: Stopping after current item..."); // hint
     }
 
@@ -713,6 +749,11 @@ public class MainWindow {
         tick.stop();                                            // timer off
         bar.running(false);                                     // buttons
         bar.driver("Idle", Theme.GREEN);                        // idle
+        if (Control.stopped()) {
+            banner.setStopped();                                // stopped
+        } else {
+            banner.setCompleted();                              // completed
+        }
         footerLeft.setText("System Status: Ready  |  Browser: " + Settings.browser); // footer
         summary.refresh();                                      // counts
         metrics();                                              // metrics
