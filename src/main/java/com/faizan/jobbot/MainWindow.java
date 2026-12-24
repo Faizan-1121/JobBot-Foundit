@@ -17,7 +17,7 @@ import java.util.List;
 
 public class MainWindow {
     static MainWindow INSTANCE;                                 // active instance
-    final JFrame frame = new JFrame("JobBot Foundit • v1.2.0");  // window
+    final JFrame frame = new JFrame("JobBot Foundit • v1.2.1");  // window
     final JMenuBar menuBar = new JMenuBar();                    // menu bar
     final HeaderBar bar = new HeaderBar();                      // top bar
     final JobsCard jobs = new JobsCard();                       // jobs card
@@ -25,7 +25,7 @@ public class MainWindow {
     final KeywordCard keys = new KeywordCard();                 // keywords
     final JLabel footerLeft = new JLabel("System Status: Ready  |  Connected: Local Chrome Browser"); // left
     final JLabel footerMid = new JLabel("Batch Limit: " + App.MAX + " applications"); // mid
-    final JLabel footerRight = new JLabel("v1.2.0  •  Session ID: #FJB-4820"); // right
+    final JLabel footerRight = new JLabel("v1.2.1  •  Session ID: #FJB-4820"); // right
     final CardLayout pages = new CardLayout();                  // page switcher
     final JPanel pageHolder = new JPanel(pages);                // pages
     final JPanel summaryPage = new JPanel(new BorderLayout());  // page 2
@@ -566,7 +566,7 @@ public class MainWindow {
             SwingUtilities.invokeLater(() -> info("Updates", r)); // show
         }).start())); // updates
         help.addSeparator();                                    // divider
-        help.add(item("ℹ", "About JobBot Foundit", "", Theme.BLUE, () -> info("About", "JobBot Foundit v1.2.0"))); // about
+        help.add(item("ℹ", "About JobBot Foundit", "", Theme.BLUE, () -> info("About", "JobBot Foundit v1.2.1"))); // about
         menuBar.add(file); menuBar.add(options); menuBar.add(help); // attach
     }
 

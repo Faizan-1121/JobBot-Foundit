@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class UpdateChecker {
-    static final String CURRENT = "v1.2.0";                         // local version
+    static final String CURRENT = "v1.2.1";                         // local version
     static final String API = "https://api.github.com/repos/Faizan-1121/JobBot-Foundit/releases/latest"; // repo
 
     static String check() {
