@@ -1,0 +1,14 @@
+ATTRS: class=srpResultCardContainer
+
+HTML:
+<div class="srpResultCardContainer"><div id="70368587" class="cardContainer activeCard"><!----> <div class="cardHead"><div class="headerContent bulkApplyHeader"><div><div><div class="relative "><div></div></div></div></div> <div class="infoSection"><div id="jobCardTitle" class="jobTitle">
+          IT Test Automation Engineer
+        </div> <div class="companyName"><p>
+            Eurofins
+          </p></div></div></div> <div><div><div class="companyLogo"><img src="https://media.monsterindia.com/logos/xSP_Eurofinsinx/jdlogo.gif" alt="Eurofins"></div></div></div></div> <div class="cardBody bulkApplyCardBody bulkApplyCardBodyFullView"><div class="experienceSalary"><div class="bodyRow"><div class="iconContainer"><i class="mqfisrp-briefcase-job"></i></div> <span class="details">0 - 4 Years</span></div> <!----> <!----></div> <div class="bodyRow"><div class="iconContainer"><i class="mqfisrp-location bigFontSize"></i></div> <div class="details location">
+        Bengaluru, India
+      </div></div> <div class="jobTags"><div class="cardApplyLabel"><i class="mqfisrp-earlyApplicant-JD labelIcon"></i>
+        Early Applicant
+      </div> <div><!----></div> <!----> <!----></div></div> <div class="cardFooter bulkApplyCardFooter bulkApplyCardBodyFullView"><div class="placeAtLeft"><div class="menuContainer"><div class="circle"></div> <div class="circle"></div> <div class="circle"></div></div> <div class="jobAddedTime"><p class="timeText">
+           Posted 3 days ago
+        </p></div></div> <div class="placeAtRight"><i class="mqfisrp-save-bookmark bulkApplySavePosition"></i> <!----></div></div> <!----></div> <!----></div>

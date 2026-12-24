@@ -1,0 +1,14 @@
+target/ 
+profile.json 
+qa.db 
+qa.db-journal 
+project_source_snapshot.txt 
+all_source.txt 
+*.log
+0 
+findstr 
+powershell 
+all-code.txt
+shots/
+
+settings/
