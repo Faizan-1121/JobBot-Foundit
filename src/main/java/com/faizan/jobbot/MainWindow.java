@@ -20,6 +20,7 @@ public class MainWindow {
     final JFrame frame = new JFrame("JobBot Foundit • v1.2.1");  // window
     final JMenuBar menuBar = new JMenuBar();                    // menu bar
     final HeaderBar bar = new HeaderBar();                      // top bar
+    final BatchBanner banner = new BatchBanner();               // batch progress banner
     final JobsCard jobs = new JobsCard();                       // jobs card
     final SummaryCard summary = new SummaryCard();              // summary
     final KeywordCard keys = new KeywordCard();                 // keywords
@@ -86,6 +87,7 @@ public class MainWindow {
         bar.driver("Idle", Theme.GREEN);                        // driver
         pages.show(pageHolder, "home");                         // home
         bar.page("Home");                                       // label
+        banner.setIdle();                                       // idle banner
     }
 
     JPanel homePage() {                                         // main home page
@@ -102,7 +104,11 @@ public class MainWindow {
         c.gridx = 1; c.weightx = 0;                             // keywords right
         c.insets = new Insets(0, 0, 0, 0);                      // no gap
         strip.add(jobs.keywordsBox(keys), c);                   // keywords box
-        page.add(strip, BorderLayout.NORTH);                    // strip
+        JPanel north = new JPanel(new BorderLayout(0, 8));      // top stack
+        north.setOpaque(false);                                 // transparent
+        north.add(strip, BorderLayout.NORTH);                   // strip
+        north.add(banner, BorderLayout.SOUTH);                  // progress banner
+        page.add(north, BorderLayout.NORTH);                    // north
         page.add(jobs, BorderLayout.CENTER);                    // jobs
         return page;                                            // home
     }
@@ -562,8 +568,8 @@ public class MainWindow {
         help.add(item("🐞", "Report a Bug", "", Theme.RED, () -> info("Report a Bug", "Copy logs and share TODO.md."))); // bug
         help.add(item("📦", "Export Diagnostics", "", Theme.AMBER, this::copyLogs)); // diag
         help.add(item("🔄", "Check for Updates", "", Theme.GREEN, () -> new Thread(() -> {
-            String r = UpdateChecker.check();                   // check
-            SwingUtilities.invokeLater(() -> info("Updates", r)); // show
+            UpdateChecker.Info result = UpdateChecker.check();   // check
+            SwingUtilities.invokeLater(() -> new UpdateDialog(frame, result).setVisible(true)); // dialog
         }).start())); // updates
         help.addSeparator();                                    // divider
         help.add(item("ℹ", "About JobBot Foundit", "", Theme.BLUE, () -> info("About", "JobBot Foundit v1.2.1"))); // about
@@ -673,6 +679,7 @@ public class MainWindow {
         bar.notice.setText(" ");                                // clear
         bar.running(true);                                      // buttons
         bar.driver("Active", Theme.GREEN);                      // driver
+        banner.startBatch(Settings.cap);                        // start banner
         footerLeft.setText("System Status: Running  |  Browser: " + Settings.browser); // footer
         Store.reset();                                          // reset
         jobs.reset();                                           // reset
@@ -696,6 +703,7 @@ public class MainWindow {
         Control.pause(p);                                       // apply
         bar.pause.setText(p ? "▶ Resume batch" : "❚❚ Pause batch"); // label
         bar.driver(p ? "Paused" : "Active", p ? Theme.AMBER : Theme.GREEN); // driver
+        banner.setPaused(p);                                    // banner state
         footerLeft.setText("System Status: " + (p ? "Paused" : "Running") + "  |  Browser: " + Settings.browser); // footer
         if (p) jobs.currentText.setText("Current Application: Pausing before next item..."); // hint
     }
@@ -705,6 +713,7 @@ public class MainWindow {
         bar.stop.setEnabled(false);                             // lock
         bar.pause.setEnabled(false);                            // lock
         bar.driver("Stopping", Theme.AMBER);                    // driver
+        banner.setStopped();                                    // stopped state
         jobs.currentText.setText("Current Application: Stopping after current item..."); // hint
     }
 
@@ -713,6 +722,11 @@ public class MainWindow {
         tick.stop();                                            // timer off
         bar.running(false);                                     // buttons
         bar.driver("Idle", Theme.GREEN);                        // idle
+        if (Control.stopped()) {
+            banner.setStopped();                                // stopped
+        } else {
+            banner.setCompleted();                              // completed
+        }
         footerLeft.setText("System Status: Ready  |  Browser: " + Settings.browser); // footer
         summary.refresh();                                      // counts
         metrics();                                              // metrics
